@@ -5,6 +5,7 @@ import type { MenuProps } from "antd";
 import Logo from "../assets/app_logo.png";
 import { Link } from "react-router-dom";
 import "../components/PrivacyPolicy/privacyPolicy.css";
+import { useSeo } from "../lib/useSeo";
 
 const { Header, Content, Sider } = Layout;
 
@@ -42,6 +43,12 @@ const PrivacyPolicy: React.FC = () => {
 
   const [activeKey, setActiveKey] = useState<string>(sections[0].id);
   const observer = useRef<IntersectionObserver | null>(null);
+
+  useSeo({
+    title: "Privacy Policy | Engineers at AKTU",
+    description: "Privacy policy for the Engineers at AKTU app and website -- what data we collect and how it's used.",
+    path: "/privacypolicy",
+  });
 
   useEffect(() => {
     const headingEls = sections

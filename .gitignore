@@ -12,6 +12,12 @@ dist
 dist-ssr
 *.local
 
+# Env files -- VITE_EAA_API_BASE_URL differs per environment; never commit
+# real values, only .env.example.
+.env
+.env.*
+!.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

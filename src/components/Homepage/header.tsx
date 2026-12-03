@@ -32,6 +32,15 @@ const HeaderComponent: React.FC = () => {
           </h1>
         </Link>
       </div>
+
+      <nav aria-label="Primary">
+        <Link
+          to="/notification"
+          className="text-sm sm:text-base font-semibold text-[#4A5BFD] hover:text-[#006AFF] transition-colors"
+        >
+          AKTU Notifications
+        </Link>
+      </nav>
     </div>
   </header>
 </>
