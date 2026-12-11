@@ -17,7 +17,8 @@ const Footer: React.FC = () => {
         <div className="text-center md:text-left">
           <h2 className="text-2xl font-semibold mb-2">Engineers At AKTU</h2>
           <p className="text-gray-300 text-sm">
-            Connecting the brightest minds across campus.
+            An independent academic &amp; career companion for AKTU engineering students, since
+            2021.
           </p>
         </div>
 
@@ -25,6 +26,18 @@ const Footer: React.FC = () => {
         <div className="flex flex-col items-center">
           <h4 className="text-lg font-semibold mb-4">Important Links</h4>
           <ul role="list" className="space-y-2 text-sm">
+            <li className="flex items-center">
+              <LinkOutlined className="mr-2 text-base" />
+              <Link to="/notices" className="hover:text-gray-200 transition-colors duration-200">
+                AKTU Notices &amp; Circulars
+              </Link>
+            </li>
+            <li className="flex items-center">
+              <LinkOutlined className="mr-2 text-base" />
+              <a href="/#faq" className="hover:text-gray-200 transition-colors duration-200">
+                FAQs
+              </a>
+            </li>
             <li className="flex items-center">
               <LinkOutlined className="mr-2 text-base" />
               <Link
@@ -69,9 +82,13 @@ const Footer: React.FC = () => {
         </div>
       </div>
 
-      {/* Bottom Copyright */}
-      <div className="border-t border-gray-500 text-center text-gray-400 text-sm py-4">
-        © {year} Engineers At AKTU. All Rights Reserved.
+      {/* Bottom Copyright & Disclaimer */}
+      <div className="border-t border-gray-500 text-center text-gray-400 text-xs sm:text-sm py-4 px-4 space-y-1">
+        <p>© {year} Engineers At AKTU. All Rights Reserved.</p>
+        <p>
+          Engineers at AKTU is an independent student platform and is not affiliated with or
+          endorsed by Dr. A.P.J. Abdul Kalam Technical University or any government organization.
+        </p>
       </div>
     </footer>
   );

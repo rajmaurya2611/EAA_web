@@ -71,3 +71,11 @@ export async function fetchNotice(id: string): Promise<Notice | null> {
   }
   return (await res.json()) as Notice;
 }
+
+// AKTU's PDFs are served over plain http, so a browser blocks them as mixed
+// content inside an <iframe> on our https site. This points at our own
+// backend's pass-through proxy instead, which fetches and re-serves the
+// same bytes over https -- nothing is stored, just forwarded per request.
+export function noticePdfEmbedUrl(id: string): string {
+  return `${apiBaseUrl()}/api/v1/notices/${encodeURIComponent(id)}/pdf`;
+}

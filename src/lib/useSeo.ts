@@ -8,7 +8,7 @@ import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "./seo";
 type SeoOptions = {
   title: string;
   description: string;
-  /** Path only, e.g. "/notification/abc123" -- combined with SITE_URL. */
+  /** Path only, e.g. "/notices/abc123" -- combined with SITE_URL. */
   path: string;
   image?: string;
   type?: "website" | "article";

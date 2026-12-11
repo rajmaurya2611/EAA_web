@@ -37,7 +37,7 @@ const API_BASE_URL = (process.env.VITE_EAA_API_BASE_URL || "").replace(/\/+$/, "
 
 const STATIC_ROUTES = [
   { path: "/", changefreq: "daily", priority: "1.0" },
-  { path: "/notification", changefreq: "hourly", priority: "0.9" },
+  { path: "/notices", changefreq: "hourly", priority: "0.9" },
   { path: "/privacypolicy", changefreq: "yearly", priority: "0.2" },
 ];
 
@@ -51,7 +51,7 @@ async function fetchNoticeRoutes() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     return (data.items || []).map((notice) => ({
-      path: `/notification/${notice.id}`,
+      path: `/notices/${notice.id}`,
       changefreq: "weekly",
       priority: "0.7",
       lastmod: notice.posted_on || undefined,

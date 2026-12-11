@@ -6,7 +6,7 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://www.engineersataktu.in/notification</loc>
+    <loc>https://www.engineersataktu.in/notices</loc>
     <changefreq>hourly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -16,32 +16,152 @@
     <priority>0.2</priority>
   </url>
   <url>
-    <loc>https://www.engineersataktu.in/notification/1290121e5b2089b917b5fcf640a6ea6cb9845046ea37e3ecbfa455548622b2cb</loc>
+    <loc>https://www.engineersataktu.in/notices/4fbae9cf96eac3ea012eae3650e450abbb5173087e3ca077ef753498940d6de8</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/b594643725c08de3bebca8be97b03037770e632bfe8eb447398c87af2c52ee1c</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/2d3f87c09384427ca02cb36732f048d808b1b5d95e722f8a1bca7ae34943a43c</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/44fd3f6d2eda6ea3ed0800a5f49a961ced81c0d9967fbbc249f3bdc9af8a92ca</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/0420e78059875459c1ec5e6f3991a6251f3fdc16977b81444898fe8d34263d18</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/09e2ebf9418dcb49c347893722e2811bf2ecb26d77e3ca9eaf2987d5864d3e5c</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/6bd784993d39eb28c2a0751f47ddffc830e8b649537aba403cf1c3731716e9c3</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/1290121e5b2089b917b5fcf640a6ea6cb9845046ea37e3ecbfa455548622b2cb</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.engineersataktu.in/notification/46a854a5aed6c621a6c628b8762402c96f5ce7d1173412c1f47d9194ddccdeba</loc>
+    <loc>https://www.engineersataktu.in/notices/46a854a5aed6c621a6c628b8762402c96f5ce7d1173412c1f47d9194ddccdeba</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.engineersataktu.in/notification/63efd1125255f371b2c0deb150b305227fe1fe1f4736f81bb47a3418ef69a463</loc>
+    <loc>https://www.engineersataktu.in/notices/63efd1125255f371b2c0deb150b305227fe1fe1f4736f81bb47a3418ef69a463</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.engineersataktu.in/notification/e034cf0622edf3a1eea1cb10227d6426593cb3e719de3af77ef4b315322db3b5</loc>
+    <loc>https://www.engineersataktu.in/notices/e034cf0622edf3a1eea1cb10227d6426593cb3e719de3af77ef4b315322db3b5</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.engineersataktu.in/notification/f024438fba0f25e3d02649b01ba86332e7ce3e36f6fe9b50b6b344f63759cc40</loc>
+    <loc>https://www.engineersataktu.in/notices/f024438fba0f25e3d02649b01ba86332e7ce3e36f6fe9b50b6b344f63759cc40</loc>
     <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/e177d3039339e28c48d1027d79700863245c6bfda17b24be8e522a98f07947a4</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/bd7bb84cb56fd47e17e419b2a8883744b9894e3c6872add6b0c9d3d082f7fecf</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/c572a2a20eb381fb25cbf90cd7e46a1a075dad7415a4885c8ac9d240599b5e56</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/37c6ab39315793d1e3852c03ec7614fbfda7922f984d3b54d99c33e965c349a3</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/95a83c34f0fafc93a90eb19ebdd0ee9f4c98575c8ff3cd1b16f921ca44f8506e</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/1ae7133b3290644bc5b8fd60d7bd2eba9ee7ad575b81068699385b3b84ed147e</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/35cf24578dea3615aa080e7a9d87a8eee9cf10c00fa90d10244c05e6b369fb55</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/170d462ed7b4609d547c68c5682ba90918c3f6b814fda568954fe1adbcf9e046</loc>
+    <lastmod>2026-11-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/631e9ea8ce5e939f0875a28128bda5dbbc282b618108a2fffee5126be665b168</loc>
+    <lastmod>2026-11-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/b7e1ff2ae2ec969572d153132590f3df38a9b7b5cf4d336df9f46bf455fff3e6</loc>
+    <lastmod>2026-11-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/1b6de99cf8d69d17ca0bf17bf899e1e848c141e15a48a6f0db772257e3554d6a</loc>
+    <lastmod>2026-11-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/86d82c55a95d80548c6f679c2e72d6720579dc70084c49b565ed7fb0e14f7b18</loc>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.engineersataktu.in/notices/d473d6743bf3918148fbec6e10dd82aebec86816a6ae2a7ed91949097660baf2</loc>
+    <lastmod>2026-11-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

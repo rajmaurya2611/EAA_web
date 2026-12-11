@@ -33,13 +33,21 @@ const HeaderComponent: React.FC = () => {
         </Link>
       </div>
 
-      <nav aria-label="Primary">
+      <nav aria-label="Primary" className="flex items-center gap-3 sm:gap-6">
         <Link
-          to="/notification"
+          to="/notices"
           className="text-sm sm:text-base font-semibold text-[#4A5BFD] hover:text-[#006AFF] transition-colors"
         >
-          AKTU Notifications
+          AKTU Notices
         </Link>
+        <a
+          href="https://play.google.com/store/apps/details?id=com.bestofluck.engineersataktu"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hidden sm:inline-flex items-center rounded-lg bg-[#4A5BFD] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#3a49d1]"
+        >
+          Download App
+        </a>
       </nav>
     </div>
   </header>

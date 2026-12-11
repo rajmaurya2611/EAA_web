@@ -1,4 +1,8 @@
 {
+  "redirects": [
+    { "source": "/notification", "destination": "/notices", "permanent": true },
+    { "source": "/notification/:id", "destination": "/notices/:id", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/" }
   ]

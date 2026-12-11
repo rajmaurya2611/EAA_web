@@ -2,10 +2,14 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import HeaderComponent from "../components/Homepage/header";
 import Footer from "../components/Homepage/footer";
-import { fetchNotice, type Notice } from "../lib/noticesApi";
+import { fetchNotice, fetchNotices, noticePdfEmbedUrl, type Notice } from "../lib/noticesApi";
 import { formatDate, truncate } from "../lib/format";
 import { useSeo } from "../lib/useSeo";
 import { SITE_URL } from "../lib/seo";
+
+function noticeHeading(notice: Notice): string {
+  return notice.summary?.heading || notice.title || "AKTU Notice";
+}
 
 function Field({ label, value }: { label: string; value?: string | null }) {
   if (!value) return null;
@@ -17,9 +21,10 @@ function Field({ label, value }: { label: string; value?: string | null }) {
   );
 }
 
-export default function NotificationDetailPage() {
+export default function NoticeDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [relatedNotices, setRelatedNotices] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,6 +48,26 @@ export default function NotificationDetailPage() {
     };
   }, [id]);
 
+  useEffect(() => {
+    if (!notice) return;
+    let cancelled = false;
+    fetchNotices()
+      .then((items) => {
+        if (cancelled) return;
+        const category = notice.summary?.category;
+        const related = items
+          .filter((n) => n.id !== notice.id && (!category || n.summary?.category === category))
+          .slice(0, 3);
+        setRelatedNotices(related);
+      })
+      .catch(() => {
+        /* related notices are a nice-to-have -- fail silently */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [notice]);
+
   const heading = notice ? notice.summary?.heading || notice.title || "AKTU Notice" : "AKTU Notice";
   const description = notice
     ? truncate(
@@ -52,9 +77,9 @@ export default function NotificationDetailPage() {
     : "AKTU notice details.";
 
   useSeo({
-    title: notice ? `${heading} | AKTU Notification | Engineers at AKTU` : "AKTU Notification | Engineers at AKTU",
+    title: notice ? `${heading} | AKTU Notice | Engineers at AKTU` : "AKTU Notice | Engineers at AKTU",
     description,
-    path: `/notification/${id ?? ""}`,
+    path: `/notices/${id ?? ""}`,
     type: "article",
     noindex: !loading && !notice,
     jsonLd:
@@ -66,17 +91,17 @@ export default function NotificationDetailPage() {
               headline: heading,
               description,
               datePublished: notice.posted_on || undefined,
-              url: `${SITE_URL}/notification/${notice.id}`,
+              url: `${SITE_URL}/notices/${notice.id}`,
               publisher: { "@type": "Organization", name: "Engineers at AKTU", url: SITE_URL },
-              mainEntityOfPage: `${SITE_URL}/notification/${notice.id}`,
+              mainEntityOfPage: `${SITE_URL}/notices/${notice.id}`,
             },
             {
               "@context": "https://schema.org",
               "@type": "BreadcrumbList",
               itemListElement: [
                 { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-                { "@type": "ListItem", position: 2, name: "AKTU Notifications", item: `${SITE_URL}/notification` },
-                { "@type": "ListItem", position: 3, name: heading, item: `${SITE_URL}/notification/${notice.id}` },
+                { "@type": "ListItem", position: 2, name: "AKTU Notices", item: `${SITE_URL}/notices` },
+                { "@type": "ListItem", position: 3, name: heading, item: `${SITE_URL}/notices/${notice.id}` },
               ],
             },
           ]
@@ -88,7 +113,7 @@ export default function NotificationDetailPage() {
       <HeaderComponent />
       <main className="mx-auto max-w-3xl px-4 pt-24 pb-16 sm:px-6 sm:pt-32">
         <nav aria-label="Breadcrumb" className="mb-4 text-sm text-slate-500">
-          <Link to="/notification" className="hover:underline">AKTU Notifications</Link>
+          <Link to="/notices" className="hover:underline">AKTU Notices</Link>
           <span className="mx-1.5">/</span>
           <span className="text-slate-700">{loading ? "Loading…" : heading}</span>
         </nav>
@@ -99,8 +124,8 @@ export default function NotificationDetailPage() {
         )}
         {!loading && !error && !notice && (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
-            This notice could not be found. <Link to="/notification" className="text-[#4A5BFD] hover:underline">
-              Browse all AKTU notifications
+            This notice could not be found. <Link to="/notices" className="text-[#4A5BFD] hover:underline">
+              Browse all AKTU notices
             </Link>.
           </div>
         )}
@@ -118,7 +143,13 @@ export default function NotificationDetailPage() {
             </time>
 
             {notice.summary?.summary && (
-              <p className="mt-4 text-sm leading-relaxed text-slate-700 sm:text-base">{notice.summary.summary}</p>
+              <>
+                <p className="mt-4 text-sm leading-relaxed text-slate-700 sm:text-base">{notice.summary.summary}</p>
+                <p className="mt-2 text-xs text-slate-400">
+                  This summary is AI-generated to save you reading time. Always verify dates and
+                  requirements against the original AKTU PDF before acting on them.
+                </p>
+              </>
             )}
             {!notice.summary?.summary && (
               <p className="mt-4 text-sm text-slate-500">
@@ -157,27 +188,78 @@ export default function NotificationDetailPage() {
 
             {notice.summary?.truncated && (
               <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-                This notice is long — the summary above covers the key points, not every line. Open the
-                original PDF for full details.
+                This notice is long — the summary above covers the key points, not every line. Read
+                the full notice below for complete details.
               </div>
             )}
 
             {notice.pdf_url && (
-              <a
-                href={notice.pdf_url}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-[#4A5BFD] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#3a49d1]"
-              >
-                View original PDF ↗
-              </a>
+              <div className="mt-6">
+                <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">
+                  Read the Full Notice
+                </h2>
+                <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                  <iframe
+                    src={noticePdfEmbedUrl(notice.id)}
+                    title={`${heading} — full AKTU circular PDF`}
+                    className="h-[70vh] w-full"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                  <span>Preview not loading? It may take a moment, or your browser may block it.</span>
+                  <a
+                    href={notice.pdf_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-[#4A5BFD] hover:underline"
+                  >
+                    Open original PDF in a new tab ↗
+                  </a>
+                </div>
+              </div>
             )}
           </article>
         )}
 
+        {relatedNotices.length > 0 && (
+          <div className="mt-8">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">
+              Related AKTU Notices
+            </h2>
+            <div className="mt-3 flex flex-col gap-3">
+              {relatedNotices.map((related) => (
+                <Link
+                  key={related.id}
+                  to={`/notices/${related.id}`}
+                  className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-[#4A5BFD]/40 hover:shadow-sm"
+                >
+                  <time dateTime={related.posted_on ?? undefined} className="text-xs font-semibold text-slate-500">
+                    {formatDate(related.posted_on)}
+                  </time>
+                  <p className="mt-1 text-sm font-semibold text-slate-900">{noticeHeading(related)}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="mt-8 rounded-2xl border border-indigo-100 bg-indigo-50 p-4 text-center text-sm text-indigo-800">
+          Get notices like this pushed to your phone the moment they're published.{" "}
+          <a
+            href="https://play.google.com/store/apps/details?id=com.bestofluck.engineersataktu"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold underline"
+          >
+            Download Engineers at AKTU
+          </a>
+          .
+        </div>
+
         <div className="mt-6">
-          <Link to="/notification" className="text-sm font-semibold text-[#4A5BFD] hover:underline">
-            ← Back to all AKTU notifications
+          <Link to="/notices" className="text-sm font-semibold text-[#4A5BFD] hover:underline">
+            ← Back to all AKTU notices
           </Link>
         </div>
       </main>
