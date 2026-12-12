@@ -126,14 +126,14 @@ const Feedback: React.FC = () => {
   );
 
   return (
-    <div className="bg-gray-50 font-montserrat pt-16 pb-8 px-6 md:px-20 lg:px-28">
+    <div data-section="testimonials" className="bg-gray-50 font-montserrat pt-16 pb-8 px-6 md:px-20 lg:px-28">
       <h2 className="text-center text-4xl font-medium font-montserrat mb-12">
-        <span className="font-semibold text-[#7B83FF]"> Students Feedback!</span>
+        <span className="font-semibold text-[#394BC4]">What students are saying</span>
       </h2>
 
-      <Carousel dots arrows autoplay>
+      <Carousel dots arrows>
         {slides.map((group, gi) => (
-          <div key={gi} className="px-12">
+          <div key={gi} className="px-4 sm:px-8">
             <div
               className={`flex ${
                 itemsPerSlide === 1
@@ -162,7 +162,7 @@ const Feedback: React.FC = () => {
                   </div>
 
                   {/* feedback text */}
-                  <p className="text-gray-600 flex-grow mb-6 h-[170px] md:h-[100px] lg:h-[80px]">{t.feedback}</p>
+                  <p className="text-gray-600 flex-grow mb-6 min-h-[100px]">{t.feedback}</p>
 
                   {/* avatar + name + date */}
                   <div className="flex items-center">

@@ -42,7 +42,7 @@ const PILLARS: Pillar[] = [
 
 const AppFeatures: React.FC = () => {
   return (
-    <section className="bg-white font-montserrat py-14 sm:py-20" id="features">
+    <section data-section="features" className="bg-white font-montserrat py-14 sm:py-20" id="features">
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6">
         <div className="max-w-2xl mx-auto text-center">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900">
@@ -58,9 +58,9 @@ const AppFeatures: React.FC = () => {
           {PILLARS.map((pillar) => (
             <div
               key={pillar.title}
-              className="rounded-2xl border border-slate-200 p-5 transition hover:shadow-md hover:border-[#4A5BFD]/40"
+              className="rounded-2xl border border-slate-200 p-5 transition hover:shadow-md hover:border-[#394BC4]/40"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-lg text-[#4A5BFD]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-lg text-[#394BC4]">
                 {pillar.icon}
               </div>
               <h3 className="mt-4 text-base font-bold text-slate-900">{pillar.title}</h3>

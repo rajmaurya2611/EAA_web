@@ -12,13 +12,13 @@ const DownlaodApp: React.FC = () => {
   const [isHovered, setIsHovered] = useState(false);
 
   return (
-    <div className="px-4 sm:px-6 lg:px-32 pt-5 pb-12">
+    <div data-section="download" className="eaa-download px-4 sm:px-6 lg:px-32 pt-5 pb-12">
       {/* Headings */}
       <h2 className="text-center text-3xl sm:text-4xl md:text-5xl font-montserrat font-medium mb-4">
-        <span className="font-semibold text-[#EBA76A]">Download App</span>
+        <span className="font-semibold text-[#394BC4]">Download App</span>
       </h2>
       <h3 className="text-center text-xl sm:text-2xl md:text-3xl font-montserrat font-medium mb-12">
-        <span className="font-semibold text-[#435268]">
+        <span className="font-semibold text-[#17233D]">
           Get the Ultimate AKTU Companion App
         </span>
       </h3>
@@ -50,7 +50,7 @@ const DownlaodApp: React.FC = () => {
           </div>
 
           {/* “or” divider */}
-          <div className="text-[#435268] font-semibold py-2">or</div>
+          <div className="text-[#17233D] font-semibold py-2">or</div>
 
           {/* Play Store badge */}
           <a

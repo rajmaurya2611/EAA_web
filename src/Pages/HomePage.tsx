@@ -73,9 +73,9 @@ const Homepage: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="eaa-site eaa-home">
       <HeaderComponent />
-      <main>
+      <main className="eaa-home-main">
         <FirstComponent />
         <StatsBar />
         <NoticesSpotlight />

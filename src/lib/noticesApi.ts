@@ -1,3 +1,4 @@
+import { track } from "./analytics";
 // Talks to the eaa-notices-backend read-only API -- never Firebase directly.
 // Keeps all Firebase credentials server-side.
 const RAW_API_BASE_URL = import.meta.env.VITE_EAA_API_BASE_URL as string | undefined;
@@ -50,10 +51,19 @@ function apiBaseUrl(): string {
   return RAW_API_BASE_URL.replace(/\/+$/, "");
 }
 
+async function request(url: string, endpoint: string): Promise<Response> {
+  try {
+    const response = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!response.ok && response.status !== 404) track('api_error', { endpoint, status_code: response.status });
+    return response;
+  } catch (error) {
+    track('api_error', { endpoint, error_type: 'network' });
+    throw error;
+  }
+}
+
 export async function fetchNotices(): Promise<Notice[]> {
-  const res = await fetch(`${apiBaseUrl()}/api/v1/notices`, {
-    headers: { Accept: "application/json" },
-  });
+  const res = await request(`${apiBaseUrl()}/api/v1/notices`, "notices_list");
   if (!res.ok) {
     throw new Error(`Failed to load notices: HTTP ${res.status} ${res.statusText}`);
   }
@@ -62,9 +72,7 @@ export async function fetchNotices(): Promise<Notice[]> {
 }
 
 export async function fetchNotice(id: string): Promise<Notice | null> {
-  const res = await fetch(`${apiBaseUrl()}/api/v1/notices/${encodeURIComponent(id)}`, {
-    headers: { Accept: "application/json" },
-  });
+  const res = await request(`${apiBaseUrl()}/api/v1/notices/${encodeURIComponent(id)}`, "notice_detail");
   if (res.status === 404) return null;
   if (!res.ok) {
     throw new Error(`Failed to load notice: HTTP ${res.status} ${res.statusText}`);

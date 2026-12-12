@@ -25,7 +25,7 @@ const Community: React.FC = () => {
   const [isHovered, setIsHovered] = useState(false);
 
   return (
-    <section className="bg-[#4A5BFD] font-montserrat py-14 sm:py-20 text-white">
+    <section data-section="community" className="bg-[#394BC4] font-montserrat py-14 sm:py-20 text-white">
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
         <div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold">Learn Together, Not Alone</h2>

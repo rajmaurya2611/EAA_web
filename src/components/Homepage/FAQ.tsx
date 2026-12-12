@@ -1,3 +1,4 @@
+import { track } from "../../lib/analytics";
 import React, { useState } from "react";
 import { DownOutlined } from "@ant-design/icons";
 
@@ -43,7 +44,7 @@ const FAQ: React.FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="bg-slate-50 font-montserrat py-14 sm:py-20" id="faq">
+    <section data-section="faq" className="bg-slate-50 font-montserrat py-14 sm:py-20" id="faq">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
         <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 text-center">
           Frequently Asked Questions
@@ -55,7 +56,7 @@ const FAQ: React.FC = () => {
               <div key={item.question} className="rounded-2xl border border-slate-200 bg-white">
                 <button
                   type="button"
-                  onClick={() => setOpenIndex(isOpen ? null : i)}
+                  onClick={() => { if (!isOpen) track("faq_expand", { faq_index: i + 1 }); setOpenIndex(isOpen ? null : i); }}
                   aria-expanded={isOpen}
                   className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
                 >

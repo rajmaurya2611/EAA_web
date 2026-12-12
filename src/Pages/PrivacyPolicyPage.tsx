@@ -1,173 +1,18 @@
-// src/pages/PrivacyPolicy.tsx
-import React, { useEffect, useRef, useState } from "react";
-import { Layout, Menu, theme } from "antd";
-import type { MenuProps } from "antd";
-import Logo from "../assets/app_logo.png";
-import { Link } from "react-router-dom";
-import "../components/PrivacyPolicy/privacyPolicy.css";
-import { useSeo } from "../lib/useSeo";
+import HeaderComponent from '../components/Homepage/header';
+import Footer from '../components/Homepage/footer';
+import { useSeo } from '../lib/useSeo';
+import { analyticsEnabled, openAnalyticsSettings } from '../lib/analytics';
 
-const { Header, Content, Sider } = Layout;
-
-// Header menu: keep “Privacy Policy” tab intact
-const items1: MenuProps["items"] = [
-  { key: "privacy", label: "Privacy Policy" },
-];
-
-// Sidebar sections
-const sections: { id: string; label: string }[] = [
-  { id: "privacy-policy", label: "Privacy Policy" },
-  { id: "owner-and-data-controller", label: "Owner & Data Controller" },
-  { id: "what-information-do-we-collect", label: "What Information Do We Collect?" },
-  { id: "media-access", label: "Media Access" },
-  { id: "non-personal-information", label: "Non-Personal Information" },
-  { id: "data-usage", label: "Data Usage" },
-  { id: "data-storage", label: "Data Storage" },
-  { id: "third-party-services", label: "Third-Party Services" },
-  { id: "user-rights-and-control", label: "User Rights & Control" },
-  { id: "security", label: "Security" },
-  { id: "childrens-privacy", label: "Children’s Privacy" },
-  { id: "policy-updates", label: "Policy Updates" },
-  { id: "contact-us", label: "Contact Us" },
-];
-
-const items2: MenuProps["items"] = sections.map((sec) => ({
-  key: sec.id,
-  label: sec.label,
-}));
-
-const PrivacyPolicy: React.FC = () => {
-  const {
-    token: { colorBgContainer },
-  } = theme.useToken();
-
-  const [activeKey, setActiveKey] = useState<string>(sections[0].id);
-  const observer = useRef<IntersectionObserver | null>(null);
-
-  useSeo({
-    title: "Privacy Policy | Engineers at AKTU",
-    description: "Privacy policy for the Engineers at AKTU app and website -- what data we collect and how it's used.",
-    path: "/privacypolicy",
-  });
-
-  useEffect(() => {
-    const headingEls = sections
-      .map((sec) => document.getElementById(sec.id))
-      .filter(Boolean) as HTMLElement[];
-
-    observer.current = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActiveKey(entry.target.id);
-        });
-      },
-      { root: null, rootMargin: "-64px 0px -60% 0px", threshold: 0.1 }
-    );
-
-    headingEls.forEach((el) => observer.current?.observe(el));
-    return () => headingEls.forEach((el) => observer.current?.unobserve(el));
-  }, []);
-
-  const handleMenuClick: MenuProps["onClick"] = ({ key }) => {
-    const target = document.getElementById(key);
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const year = new Date().getFullYear();
-
-  return (
-    <Layout style={{ height: "100vh" }}>
-      <Header
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 1000,
-          background: colorBgContainer,
-          display: "flex",
-          alignItems: "center",
-          padding: "0 24px",
-          flexWrap: "wrap", // allow wrapping on narrow screens
-          minHeight: 64,
-        }}
-      >
-        {/* Logo Container (two logos side by side) */}
-        <div className="flex items-center">
-         <Link
-          to="/"
-          onClick={() => window.scrollTo(0, 0)}
-          className="flex items-center"
-        >
-          <img
-            src={Logo}
-            alt="Engineers at AKTU Logo"
-            className="h-8 sm:h-10 w-auto"
-            loading="lazy"
-          />
-          <h1 className="ml-4 text-xl sm:text-xl font-semibold text-[#4A5BFD]">
-            Engineers at AKTU
-          </h1>
-        </Link>
-        </div>
-
-        {/* “Privacy Policy” menu, forced onto its own flex segment */}
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <Menu
-            theme="light"
-            mode="horizontal"
-            defaultSelectedKeys={["privacy"]}
-            items={items1}
-            className="pl-4 font-medium font-montserrat text-sm hidden md:block lg:block"
-            overflowedIndicator={null} // ensures “Privacy Policy” never collapses to “…”
-          />
-        </div>
-      </Header>
-
-      {/* Main layout shifted down by header height */}
-      <Layout style={{ marginTop: 64 }}>
-        {/* Sidebar: collapses below “lg” breakpoint, scrollable when visible */}
-        <Sider
-          width={240}
-          breakpoint="lg"
-          collapsedWidth={0}
-          style={{
-            background: colorBgContainer,
-            position: "sticky",
-            top: 64,
-            height: "calc(100vh - 64px)",
-            overflowY: "auto",
-          }}
-          className="hidden lg:block"
-        >
-          <Menu
-            mode="inline"
-            selectedKeys={[activeKey]}
-            onClick={handleMenuClick}
-            style={{ height: "100%", borderRight: 0 }}
-            className="sidebar-menu font-montserrat"
-            items={items2}
-          />
-        </Sider>
-
-        <Layout>
-          <Content
-            style={{
-              padding: "24px",
-              margin: 0,
-              background: colorBgContainer,
-              height: "calc(100vh - 64px)",
-              overflowY: "auto",
-            }}
-          >
-            <div className="max-w-3xl mx-auto font-montserrat text-gray-800 space-y-12 py-8">
+export default function PrivacyPolicy() {
+  useSeo({ title: 'Privacy Policy | Engineers at AKTU', description: 'Privacy policy for the Engineers at AKTU app and website.', path: '/privacypolicy' });
+  return <div className="eaa-site"><HeaderComponent/><main className="eaa-privacy-content space-y-10">
               {/* Privacy Policy */}
               <section id="privacy-policy" className="scroll-mt-8">
                 <h1 className="text-3xl font-bold mb-2">
                   Privacy Policy
                 </h1>
                 <p className="text-gray-600 mb-6">
-                  Updated: 28 June 2025
+                  App policy updated: 28 June 2025
                 </p>
                 <p className="leading-relaxed mb-6">
                   R Cube Digital Studios built the Engineers at AKTU app as a
@@ -331,18 +176,12 @@ const PrivacyPolicy: React.FC = () => {
                 </ul>
               </section>
 
-              {/* Bottom copyright */}
-              <div className="mt-16 border-t border-gray-300 pt-6">
-                <p className="text-center text-gray-600 text-sm font-medium">
-                  © {year} R Cube Digital Studios. All rights reserved.
-                </p>
-              </div>
-            </div>
-          </Content>
-        </Layout>
-      </Layout>
-    </Layout>
-  );
-};
 
-export default PrivacyPolicy;
+              <section id="website-analytics">
+                <h2 className="text-2xl font-bold mb-2">Website analytics preferences</h2>
+                <p>Our website uses optional Google Analytics 4 and Vercel Analytics to understand visits, engagement and feature usage. When you allow analytics, providers may process browser, device, approximate location and interaction data. Google Analytics may use cookies. We do not intentionally send raw search text, contact details or full query strings to GA4. Analytics is not required to use the website. You can change your preference at any time.</p>
+                <p className="mt-3"><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a> · <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel Privacy Policy</a></p>
+                {analyticsEnabled && <button type="button" className="eaa-button secondary mt-4" onClick={openAnalyticsSettings}>Manage analytics preferences</button>}
+              </section>
+</main><Footer/></div>;
+}

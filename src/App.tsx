@@ -1,7 +1,9 @@
 // App.tsx
 import React, { Suspense, lazy } from "react";
 import { Routes, Route, Navigate, useParams } from "react-router-dom";
-import { Analytics } from "@vercel/analytics/react";
+import AnalyticsGate from "./components/analytics/AnalyticsGate";
+import { useLocation } from "react-router-dom";
+import { useEffect } from "react";
 
 const Homepage = lazy(() => import("./Pages/HomePage"));
 const PrivacyPolicy = lazy(() => import("./Pages/PrivacyPolicyPage"));
@@ -21,9 +23,11 @@ function RedirectNoticeDetail() {
  * Renders the main Homepage component
  */
 const App: React.FC = () => {
+  const { pathname } = useLocation();
+  useEffect(() => { if (!window.location.hash) window.scrollTo(0, 0); }, [pathname]);
   return (
     <>
-      <Suspense fallback={null}>
+      <Suspense fallback={<div className="eaa-loading" role="status">Loading Engineers at AKTU…</div>}>
         <Routes>
           <Route path="/" element={<Homepage />} />
           <Route path="/privacypolicy" element={<PrivacyPolicy />} />
@@ -34,7 +38,7 @@ const App: React.FC = () => {
           <Route path="/notification/:id" element={<RedirectNoticeDetail />} />
         </Routes>
       </Suspense>
-      <Analytics />
+      <AnalyticsGate />
     </>
   );
 };

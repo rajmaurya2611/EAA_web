@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { SearchOutlined, CalendarOutlined, ArrowRightOutlined } from "@ant-design/icons";
+import { track, getConsent } from "../lib/analytics";
 import Fuse from "fuse.js";
 import HeaderComponent from "../components/Homepage/header";
 import Footer from "../components/Homepage/footer";
@@ -19,7 +21,7 @@ function noticeHeading(notice: Notice): string {
 }
 
 function isoDate(d: Date): string {
-  return d.toISOString().slice(0, 10);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function presetRange(preset: DatePreset): { from: string; to: string } {
@@ -50,7 +52,7 @@ function NoticeCard({ notice }: { notice: Notice }) {
   const snippet = notice.summary?.summary || "AI summary is being generated for this notice — check back soon.";
 
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+    <article className="eaa-notice-card">
       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
         <time dateTime={notice.posted_on ?? undefined} className="text-slate-500">
           {formatDate(notice.posted_on)}
@@ -61,19 +63,20 @@ function NoticeCard({ notice }: { notice: Notice }) {
           </span>
         )}
       </div>
-      <h2 className="mt-2 text-lg font-bold text-slate-900">
-        <Link to={`/notices/${notice.id}`} className="hover:text-[#4A5BFD] hover:underline">
+      <h2 className="eaa-notice-title">
+        <Link to={`/notices/${notice.id}`} className="hover:text-[#394BC4] hover:underline">
           {heading}
         </Link>
       </h2>
-      <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{truncate(snippet, 220)}</p>
+      <p className="eaa-notice-excerpt">{truncate(snippet, 280)}</p>
       <div className="mt-3 flex flex-wrap items-center gap-4 text-sm font-semibold">
-        <Link to={`/notices/${notice.id}`} className="text-[#4A5BFD] hover:underline">
-          Read full notice →
+        <Link to={`/notices/${notice.id}`} className="eaa-text-link">
+          Read summary <ArrowRightOutlined/>
         </Link>
         {notice.pdf_url && (
           <a
             href={notice.pdf_url}
+            data-analytics="notice_pdf_open" data-notice-id={notice.id}
             target="_blank"
             rel="noreferrer"
             className="text-slate-500 hover:text-slate-700 hover:underline"
@@ -174,7 +177,20 @@ export default function NoticesPage() {
 
   const hasActiveFilters = Boolean(query || activeCategory || dateFrom || dateTo || sort !== "desc");
 
+  useEffect(() => {
+    if (loading || error || !query.trim() || getConsent() !== 'granted') return;
+    const timer = window.setTimeout(() => {
+      track('notice_search', { query_length: query.trim().length, result_count: filteredNotices.length });
+      if (!filteredNotices.length) track('search_no_results', { query_length: query.trim().length });
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [query, filteredNotices.length, loading, error]);
+
   function updateParams(patch: Record<string, string>, opts: { resetPage?: boolean } = { resetPage: true }) {
+    if ('category' in patch) track('notice_category_select', { category: categories.includes(patch.category) ? patch.category.slice(0, 80) : 'all' });
+    if ('from' in patch || 'to' in patch) track('notice_date_filter', { filter_type: patch.from || patch.to ? 'date_range' : 'all_time' });
+    if ('sort' in patch) track('notice_sort', { sort_order: patch.sort });
+    if ('page' in patch) track('notice_pagination', { page_number: Number(patch.page || 1) });
     const next = new URLSearchParams(searchParams);
     for (const [key, value] of Object.entries(patch)) {
       if (value) next.set(key, value);
@@ -192,6 +208,7 @@ export default function NoticesPage() {
   function goToPage(next: number) {
     const clamped = Math.min(Math.max(1, next), pageCount);
     updateParams({ page: clamped === 1 ? "" : String(clamped) }, { resetPage: false });
+    document.querySelector(".eaa-results-count")?.scrollIntoView({ block: "start" });
   }
 
   useSeo({
@@ -215,37 +232,37 @@ export default function NoticesPage() {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50 font-montserrat">
+    <div className="eaa-site eaa-notices">
       <HeaderComponent />
-      <main className="mx-auto max-w-4xl px-4 pt-24 pb-16 sm:px-6 sm:pt-32">
-        <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">AKTU Notices &amp; Circulars</h1>
-        <p className="mt-2 text-sm text-slate-600 sm:text-base">
-          Official notices and circulars from Dr. A.P.J. Abdul Kalam Technical University (AKTU),
-          summarized in plain English and updated as soon as the university publishes them.
-          Tap any notice below for the full summary, important dates and a link to the original PDF.
-          Engineers at AKTU is an independent student platform and is not affiliated with or
-          endorsed by AKTU.
-        </p>
-
-        <div className="mt-5 flex flex-col gap-3">
+      <main className="eaa-container eaa-notice-main">
+        <div className="eaa-notice-intro">
+          <div className="eaa-kicker"><span className="eaa-status-dot"/> THE UNIVERSITY BRIEF</div>
+          <h1>AKTU Notices <em>&amp; Circulars.</em></h1>
+          <p>Official university updates, distilled into clear, readable summaries. Find deadlines, key points and the original circular in one place.</p>
+          <div className="eaa-intro-meta"><span><CalendarOutlined/> Latest university updates</span><span>AI-assisted · Original PDF linked when available</span></div>
+        </div>
+        <div className="eaa-filter-panel">
+          <label className="eaa-search"><SearchOutlined aria-hidden="true"/>
           <input
             type="search"
             value={query}
             onChange={(e) => updateParams({ q: e.target.value })}
-            placeholder="Search notices — try a keyword or even a rough spelling, e.g. 'schollarship'"
+            placeholder="Search exams, scholarships, results…"
             aria-label="Search AKTU notices"
-            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#4A5BFD] focus:outline-none"
+            className="eaa-search-input"
           />
+          </label>
 
           {categories.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+            <div className="eaa-categories" aria-label="Notice categories">
               <button
                 type="button"
+                aria-pressed={activeCategory === ""}
                 onClick={() => updateParams({ category: "" })}
                 className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
                   activeCategory === ""
-                    ? "border-[#4A5BFD] bg-[#4A5BFD] text-white"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-[#4A5BFD]/40"
+                    ? "border-[#394BC4] bg-[#394BC4] text-white"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-[#394BC4]/40"
                 }`}
               >
                 All categories
@@ -254,11 +271,12 @@ export default function NoticesPage() {
                 <button
                   key={cat}
                   type="button"
+                  aria-pressed={activeCategory === cat}
                   onClick={() => updateParams({ category: cat })}
                   className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
                     activeCategory === cat
-                      ? "border-[#4A5BFD] bg-[#4A5BFD] text-white"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-[#4A5BFD]/40"
+                      ? "border-[#394BC4] bg-[#394BC4] text-white"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-[#394BC4]/40"
                   }`}
                 >
                   {cat}
@@ -267,7 +285,7 @@ export default function NoticesPage() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-3">
+          <div className="eaa-date-filters">
             <div className="flex flex-wrap gap-1.5">
               {([
                 ["all", "All time"],
@@ -279,8 +297,9 @@ export default function NoticesPage() {
                 <button
                   key={preset}
                   type="button"
+                  aria-pressed={dateFrom === presetRange(preset).from && dateTo === presetRange(preset).to}
                   onClick={() => applyDatePreset(preset)}
-                  className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:border-[#4A5BFD]/40 hover:text-[#4A5BFD]"
+                  className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:border-[#394BC4]/40 hover:text-[#394BC4]"
                 >
                   {label}
                 </button>
@@ -314,8 +333,8 @@ export default function NoticesPage() {
                 disabled={Boolean(query)}
                 className={`rounded-full border px-2.5 py-1 transition ${
                   sort === "desc"
-                    ? "border-[#4A5BFD] bg-[#4A5BFD] text-white"
-                    : "border-slate-200 bg-slate-50 text-slate-600 hover:border-[#4A5BFD]/40"
+                    ? "border-[#394BC4] bg-[#394BC4] text-white"
+                    : "border-slate-200 bg-slate-50 text-slate-600 hover:border-[#394BC4]/40"
                 } disabled:cursor-not-allowed disabled:opacity-50`}
               >
                 Newest
@@ -326,8 +345,8 @@ export default function NoticesPage() {
                 disabled={Boolean(query)}
                 className={`rounded-full border px-2.5 py-1 transition ${
                   sort === "asc"
-                    ? "border-[#4A5BFD] bg-[#4A5BFD] text-white"
-                    : "border-slate-200 bg-slate-50 text-slate-600 hover:border-[#4A5BFD]/40"
+                    ? "border-[#394BC4] bg-[#394BC4] text-white"
+                    : "border-slate-200 bg-slate-50 text-slate-600 hover:border-[#394BC4]/40"
                 } disabled:cursor-not-allowed disabled:opacity-50`}
               >
                 Oldest
@@ -337,7 +356,7 @@ export default function NoticesPage() {
             {hasActiveFilters && (
               <button
                 type="button"
-                onClick={() => setSearchParams(new URLSearchParams(), { replace: true })}
+                onClick={() => { track("notice_filter_clear"); setSearchParams(new URLSearchParams(), { replace: true }); }}
                 className="text-[11px] font-semibold text-rose-600 hover:underline"
               >
                 Clear all filters
@@ -363,13 +382,13 @@ export default function NoticesPage() {
         )}
 
         {!loading && !error && filteredNotices.length > 0 && (
-          <p className="mt-6 text-xs font-semibold text-slate-400">
+          <p className="eaa-results-count" aria-live="polite">
             Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filteredNotices.length)} of{" "}
             {filteredNotices.length} notice{filteredNotices.length === 1 ? "" : "s"}
           </p>
         )}
 
-        <div className="mt-3 flex flex-col gap-4">
+        <div className="eaa-notice-list">
           {pageItems.map((notice) => (
             <NoticeCard key={notice.id} notice={notice} />
           ))}
@@ -381,7 +400,7 @@ export default function NoticesPage() {
               type="button"
               onClick={() => goToPage(currentPage - 1)}
               disabled={currentPage === 1}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-600 transition hover:border-[#4A5BFD]/40 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-600 transition hover:border-[#394BC4]/40 disabled:cursor-not-allowed disabled:opacity-40"
             >
               ← Prev
             </button>
@@ -392,12 +411,13 @@ export default function NoticesPage() {
               type="button"
               onClick={() => goToPage(currentPage + 1)}
               disabled={currentPage === pageCount}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-600 transition hover:border-[#4A5BFD]/40 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-600 transition hover:border-[#394BC4]/40 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next →
             </button>
           </nav>
         )}
+        <p className="eaa-source-note">Engineers at AKTU is independent and not affiliated with AKTU. Always verify deadlines and requirements against the original university PDF.</p>
       </main>
       <Footer />
     </div>

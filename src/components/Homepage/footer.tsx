@@ -1,3 +1,4 @@
+import { analyticsEnabled, openAnalyticsSettings } from "../../lib/analytics";
 // src/components/Footer.tsx
 import { Link } from "react-router-dom";
 import {
@@ -11,7 +12,7 @@ const Footer: React.FC = () => {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-[#435268] text-white">
+    <footer className="bg-[#17233D] text-white">
       <div className="max-w-screen-xl mx-auto py-10 px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
         {/* Brand */}
         <div className="text-center md:text-left">
@@ -47,6 +48,7 @@ const Footer: React.FC = () => {
                 Privacy Policy
               </Link>
             </li>
+            {analyticsEnabled && <li><button type="button" onClick={openAnalyticsSettings} className="hover:underline">Analytics preferences</button></li>}
           </ul>
         </div>
 

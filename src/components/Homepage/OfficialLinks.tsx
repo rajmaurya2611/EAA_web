@@ -18,7 +18,7 @@ const LINKS = [
 
 const OfficialLinks: React.FC = () => {
   return (
-    <section className="bg-white font-montserrat py-12 sm:py-16">
+    <section data-section="official_links" className="bg-white font-montserrat py-12 sm:py-16">
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6">
         <h2 className="text-xl sm:text-2xl font-bold text-slate-900 text-center">
           Official University Resources
@@ -34,9 +34,9 @@ const OfficialLinks: React.FC = () => {
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-start gap-3 rounded-2xl border border-slate-200 p-4 transition hover:border-[#4A5BFD]/40 hover:shadow-sm"
+              className="flex items-start gap-3 rounded-2xl border border-slate-200 p-4 transition hover:border-[#394BC4]/40 hover:shadow-sm"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4A5BFD]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#394BC4]">
                 {link.icon}
               </span>
               <span>
