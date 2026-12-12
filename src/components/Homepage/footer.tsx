@@ -1,4 +1,5 @@
-import { analyticsEnabled, openAnalyticsSettings } from "../../lib/analytics";
+import AppDownloadLink from "./AppDownloadLink";
+import { analyticsEnabled } from "../../lib/analytics";
 // src/components/Footer.tsx
 import { Link } from "react-router-dom";
 import {
@@ -21,6 +22,7 @@ const Footer: React.FC = () => {
             An independent academic &amp; career companion for AKTU engineering students, since
             2021.
           </p>
+          <AppDownloadLink placement="footer" variant="light" className="mt-4">Get the Android app</AppDownloadLink>
         </div>
 
         {/* Important Links */}
@@ -48,7 +50,7 @@ const Footer: React.FC = () => {
                 Privacy Policy
               </Link>
             </li>
-            {analyticsEnabled && <li><button type="button" onClick={openAnalyticsSettings} className="hover:underline">Analytics preferences</button></li>}
+            {analyticsEnabled && <li><a href="/privacypolicy#website-analytics" className="hover:underline">Analytics preferences</a></li>}
           </ul>
         </div>
 

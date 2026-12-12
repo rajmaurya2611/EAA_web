@@ -1,5 +1,5 @@
-﻿// GA4: no network or analytics cookies until explicit consent.
-const ID = import.meta.env.VITE_GA_MEASUREMENT_ID || 'G-8BNJZHEDD9';
+// GA4: automatic cookieless measurement; cookies require an explicit preference.
+const ID = String(import.meta.env.VITE_GA_MEASUREMENT_ID || 'G-8BNJZHEDD9');
 export const analyticsEnabled = import.meta.env.VITE_ANALYTICS_ENABLED !== 'false' &&
   ((import.meta.env.PROD && ['engineersataktu.in', 'www.engineersataktu.in'].includes(location.hostname)) || import.meta.env.VITE_ANALYTICS_DEBUG === 'true') && /^G-[A-Z0-9]+$/.test(ID);
 const key = 'eaa_analytics_consent_v1';
@@ -28,8 +28,13 @@ export function setConsent(value: Choice) {
       }
     }
   }
-  if (value === 'granted') trackPage(location.pathname);
+  if (value === 'granted') { lastPath = ''; trackPage(location.pathname); }
   window.dispatchEvent(new Event('eaa:consent'));
+}
+export function resetConsent() {
+  setConsent('denied');
+  try { localStorage.removeItem(key); } catch { /* storage blocked */ }
+  choice = null;
 }
 export function safePage(path = location.pathname): string {
   if (path === '/' || path === '/notices' || path === '/privacypolicy') return path;
@@ -40,14 +45,14 @@ function externalReferrer(): string {
   try { const url = new URL(document.referrer); return url.origin === location.origin ? '' : url.origin; } catch { return ''; }
 }
 function init() {
-  if (!analyticsEnabled || choice !== 'granted') return false;
+  if (!analyticsEnabled || choice === 'denied') return false;
   w[`ga-disable-${ID}`] = false;
   if (loaded) { return true; }
   w.dataLayer = w.dataLayer || [];
   w.gtag = function () { w.dataLayer?.push(arguments); };
-  w.gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  w.gtag('consent', 'default', { analytics_storage: choice === 'granted' ? 'granted' : 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
   w.gtag('js', new Date());
-  w.gtag('config', ID, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, page_location: location.origin + safePage(), page_referrer: externalReferrer(), page_title: 'Engineers at AKTU', debug_mode: import.meta.env.VITE_ANALYTICS_DEBUG === 'true' });
+  w.gtag('config', ID, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, page_location: location.origin + safePage(), page_referrer: externalReferrer(), page_title: 'Engineers at AKTU', ...(import.meta.env.VITE_ANALYTICS_DEBUG === 'true' ? { debug_mode: true } : {}) });
   const script = document.createElement('script');
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ID)}`;
@@ -62,7 +67,7 @@ export function track(name: string, params: Record<string, Param> = {}) {
 }
 export function trackPage(path: string) {
   if (!init()) return;
-  w.gtag?.('consent', 'update', { analytics_storage: 'granted' });
+  w.gtag?.('consent', 'update', { analytics_storage: choice === 'granted' ? 'granted' : 'denied' });
   const safe = safePage(path);
   if (lastPath === safe) return;
   const referrer = lastPath ? location.origin + lastPath : externalReferrer();
@@ -71,5 +76,4 @@ export function trackPage(path: string) {
   w.gtag?.('set', { page_location: location.origin + safe, page_referrer: referrer, page_title: title });
   w.gtag?.('event', 'page_view', { send_to: ID, page_location: location.origin + safe, page_referrer: referrer, page_title: title });
 }
-export function openAnalyticsSettings() { window.dispatchEvent(new Event('eaa:analytics-settings')); }
 

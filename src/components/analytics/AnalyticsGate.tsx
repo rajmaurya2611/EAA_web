@@ -1,22 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
-import { analyticsEnabled, getConsent, setConsent, track, trackPage, safePage } from '../../lib/analytics';
+import { analyticsEnabled, getConsent, track, trackPage, safePage } from '../../lib/analytics';
 
 export default function AnalyticsGate() {
   const { pathname } = useLocation();
   const [consent, setCurrent] = useState(getConsent);
-  const [settings, setSettings] = useState(false);
   useEffect(() => {
     const sync = () => setCurrent(getConsent());
-    const open = () => setSettings(true);
     window.addEventListener('eaa:consent', sync);
-    window.addEventListener('eaa:analytics-settings', open);
-    return () => { window.removeEventListener('eaa:consent', sync); window.removeEventListener('eaa:analytics-settings', open); };
+    return () => { window.removeEventListener('eaa:consent', sync); };
   }, []);
-  useEffect(() => { if (consent === 'granted') trackPage(pathname); }, [consent, pathname]);
+  useEffect(() => { if (consent !== 'denied') trackPage(pathname); }, [consent, pathname]);
   useEffect(() => {
-    if (consent !== 'granted' || !analyticsEnabled) return;
+    if (consent === 'denied' || !analyticsEnabled) return;
     const seen = new Set<number>();
     const sections = new Set<string>();
     const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
@@ -41,7 +38,7 @@ export default function AnalyticsGate() {
       const anchor = e.target instanceof Element ? e.target.closest('a[href]') : null;
       if (!(anchor instanceof HTMLAnchorElement)) return;
       const event = anchor.dataset.analytics;
-      if (event) { track(event, anchor.dataset.noticeId ? { notice_id: anchor.dataset.noticeId } : {}); return; }
+      if (event) { track(event, { ...(anchor.dataset.noticeId ? { notice_id: anchor.dataset.noticeId } : {}), ...(anchor.dataset.placement ? { placement: anchor.dataset.placement } : {}) }); return; }
       const url = new URL(anchor.href, location.origin);
       if (url.hostname === 'play.google.com') track('app_download_click');
       else if (['www.linkedin.com', 'www.instagram.com'].includes(url.hostname)) track('social_link_click', { destination: url.hostname });
@@ -59,10 +56,6 @@ export default function AnalyticsGate() {
   }, [consent, pathname]);
   if (!analyticsEnabled) return null;
   return <>
-    {consent === 'granted' && import.meta.env.PROD && import.meta.env.VITE_ANALYTICS_DEBUG !== 'true' && <Analytics beforeSend={event => { try { const url = new URL(event.url, location.origin); return { ...event, url: url.origin + safePage(url.pathname) }; } catch { return null; } }} />}
-    {(consent === null || settings) && <aside className="eaa-consent" aria-label="Analytics preferences">
-      <div><strong>Help us improve your experience.</strong><p>Optional analytics help us understand which pages and features are useful. <a href="/privacypolicy">Privacy policy</a></p></div>
-      <div className="eaa-consent-actions"><button className="eaa-button secondary" onClick={() => { setConsent('denied'); setSettings(false); if (consent === 'granted') window.location.reload(); }}>No thanks</button><button className="eaa-button" onClick={() => { setConsent('granted'); setSettings(false); }}>Allow analytics</button></div>
-    </aside>}
+    {consent !== 'denied' && import.meta.env.PROD && import.meta.env.VITE_ANALYTICS_DEBUG !== 'true' && <Analytics beforeSend={event => { if (getConsent() === 'denied') return null; try { const url = new URL(event.url, location.origin); return { ...event, url: url.origin + safePage(url.pathname) }; } catch { return null; } }} />}
   </>;
 }

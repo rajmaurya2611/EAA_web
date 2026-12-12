@@ -1,3 +1,4 @@
+import AppDownloadLink from '../components/Homepage/AppDownloadLink';
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeftOutlined, FilePdfOutlined } from "@ant-design/icons";
 import { track, getConsent } from "../lib/analytics";
@@ -77,7 +78,7 @@ export default function NoticeDetailPage() {
   useEffect(() => {
     if (!notice || notice.id !== id || loading) return;
     const measure = () => {
-      if (getConsent() !== 'granted' || viewed.current === notice.id) return;
+      if (getConsent() === 'denied' || viewed.current === notice.id) return;
       viewed.current = notice.id;
       track('notice_view', { notice_id: notice.id, has_summary: Boolean(notice.summary?.summary) });
       if (notice.summary?.summary) track('summary_view', { notice_id: notice.id });
@@ -161,6 +162,8 @@ export default function NoticeDetailPage() {
               Published {formatDate(notice.posted_on)}
             </time>
 
+            {notice.pdf_url && <a className="eaa-button secondary eaa-original-cta" href={notice.pdf_url} target="_blank" rel="noopener noreferrer" data-analytics="notice_pdf_open" data-notice-id={notice.id}><FilePdfOutlined/> Original circular (PDF) ↗</a>}
+
             {notice.summary?.summary && (
               <>
                 <h2 className="eaa-reading-label">At a glance</h2>
@@ -177,7 +180,6 @@ export default function NoticeDetailPage() {
               </p>
             )}
 
-            {notice.pdf_url && <a className="eaa-button secondary eaa-original-cta" href={notice.pdf_url} target="_blank" rel="noopener noreferrer" data-analytics="notice_pdf_open" data-notice-id={notice.id}><FilePdfOutlined/> Open original circular ↗</a>}
             <div className="eaa-reading-fields grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Audience" value={notice.summary?.audience} />
               <Field label="Action required" value={notice.summary?.action_required} />
@@ -266,18 +268,10 @@ export default function NoticeDetailPage() {
           </div>
         )}
 
-        <div className="mt-8 rounded-2xl border border-indigo-100 bg-indigo-50 p-4 text-center text-sm text-indigo-800">
-          Get notices like this pushed to your phone the moment they're published.{" "}
-          <a
-            href="https://play.google.com/store/apps/details?id=com.bestofluck.engineersataktu"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold underline"
-          >
-            Download Engineers at AKTU
-          </a>
-          .
-        </div>
+        <aside className="eaa-notice-app-panel">
+          <div><div className="eaa-kicker">STAY INFORMED</div><h2>Get AKTU notices on your phone.</h2><p>Enable app notifications to stay up to date with new circulars.</p></div>
+          <AppDownloadLink placement="notice_detail">Download app</AppDownloadLink>
+        </aside>
 
         <div className="mt-6">
           <Link to="/notices" className="text-sm font-semibold text-[#394BC4] hover:underline">

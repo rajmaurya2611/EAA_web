@@ -1,5 +1,6 @@
+import AppDownloadLink from './AppDownloadLink';
 import { Link } from 'react-router-dom';
-import { ArrowRightOutlined, FileTextOutlined, GoogleOutlined } from '@ant-design/icons';
+import { ArrowRightOutlined, FileTextOutlined } from '@ant-design/icons';
 import landingImage from '../../assets/Group 30.png';
 
 export default function FirstComponent() {
@@ -11,7 +12,7 @@ export default function FirstComponent() {
         <p>University notices made readable. Academic resources made accessible. Career opportunities made easier to discover.</p>
         <div className="eaa-hero-actions">
           <Link to="/notices" className="eaa-button"><FileTextOutlined/> Explore AKTU notices <ArrowRightOutlined/></Link>
-          <a href="https://play.google.com/store/apps/details?id=com.bestofluck.engineersataktu" target="_blank" rel="noopener noreferrer" className="eaa-button secondary"><GoogleOutlined/> Get the Android app</a>
+          <AppDownloadLink placement="hero" variant="secondary">Get the Android app</AppDownloadLink>
         </div>
         <p className="eaa-hero-proof">Independent student platform <span>·</span> Since 2021</p>
       </div>

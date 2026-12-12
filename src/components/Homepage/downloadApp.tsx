@@ -1,77 +1,26 @@
-import React, { useState } from 'react';
 import { Row, Col } from 'antd';
-import LeftImage from '../../assets/Group.png';
-import RightTopImage from '../../assets/image 4 qr.png';
-import defaultBadge from "../../assets/google-play-black.svg";
-import hoverBadge from "../../assets/google-play-white.svg";
+import AppDownloadLink from './AppDownloadLink';
+import appLogo from '../../assets/app_logo.png';
+import appPreview from '../../assets/Group.png';
+import qrCode from '../../assets/image 4 qr.png';
+import playBadge from '../../assets/google-play-black.svg';
 
-const playstoreLink =
-  "https://play.google.com/store/apps/details?id=com.bestofluck.engineersataktu";
-
-const DownlaodApp: React.FC = () => {
-  const [isHovered, setIsHovered] = useState(false);
-
-  return (
-    <div data-section="download" className="eaa-download px-4 sm:px-6 lg:px-32 pt-5 pb-12">
-      {/* Headings */}
-      <h2 className="text-center text-3xl sm:text-4xl md:text-5xl font-montserrat font-medium mb-4">
-        <span className="font-semibold text-[#394BC4]">Download App</span>
-      </h2>
-      <h3 className="text-center text-xl sm:text-2xl md:text-3xl font-montserrat font-medium mb-12">
-        <span className="font-semibold text-[#17233D]">
-          Get the Ultimate AKTU Companion App
-        </span>
-      </h3>
-
-      {/* Two-column grid: full-width on xs, side-by-side on sm+ */}
-      <Row gutter={[16, 24]}>
-        {/* Left image */}
-        <Col xs={24} sm={12}>
-          <img
-            src={LeftImage}
-            alt="App preview"
-            className="w-full h-auto transform transition-transform duration-200 hover:scale-110"
-          />
-        </Col>
-
-        {/* Right column */}
-        <Col
-          xs={24}
-          sm={12}
-          className="flex flex-col justify-center items-center"
-        >
-          {/* Top image */}
-          <div className="w-3/4 sm:w-2/3 md:w-1/2 lg:w-full  flex flex-col justify-center items-center ">
-            <img
-              src={RightTopImage}
-              alt="QR code"
-              className="w-40 h-auto"
-            />
+export default function DownloadApp() {
+  return <section data-section="download" className="eaa-download-section">
+    <div className="eaa-container eaa-download-shell">
+      <Row gutter={[40, 32]} align="middle">
+        <Col xs={24} md={12}>
+          <div className="eaa-download-copy">
+            <img src={appLogo} alt="Engineers at AKTU app logo" className="eaa-download-logo" width={64} height={64} loading="lazy" />
+            <div className="eaa-kicker">YOUR CAMPUS, IN YOUR POCKET</div>
+            <h2>Take your engineering journey with you.</h2>
+            <p>Access university updates, academic resources and student community features from the Engineers at AKTU Android app.</p>
+            <AppDownloadLink placement="download_section">Download on Google Play</AppDownloadLink>
+            <div className="eaa-download-qr"><img src={qrCode} width={88} height={88} loading="lazy" alt="QR code for Engineers at AKTU on Google Play"/><div><strong>Scan to download</strong><p>Open your phone camera.</p><img src={playBadge} alt="Available on Google Play" width={118} loading="lazy"/></div></div>
           </div>
-
-          {/* “or” divider */}
-          <div className="text-[#17233D] font-semibold py-2">or</div>
-
-          {/* Play Store badge */}
-          <a
-            href={playstoreLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            className="inline-block mt-2"
-          >
-            <img
-              src={isHovered ? hoverBadge : defaultBadge}
-              alt="Get it on Google Play"
-              loading="lazy"
-              className="w-24 sm:w-32 md:w-36 lg:w-40 transition-transform duration-300 ease-in-out"
-            />
-          </a>
         </Col>
+        <Col xs={24} md={12}><div className="eaa-download-art"><img src={appPreview} alt="Engineers at AKTU app preview" loading="lazy"/></div></Col>
       </Row>
     </div>
-  );
-};
-
-export default DownlaodApp;
+  </section>;
+}

@@ -1,10 +1,7 @@
-import React, { useState } from "react";
+import AppDownloadLink from './AppDownloadLink';
+import React from "react";
 import { TeamOutlined, MessageOutlined, GlobalOutlined } from "@ant-design/icons";
-import defaultBadge from "../../assets/google-play-black.svg";
-import hoverBadge from "../../assets/google-play-white.svg";
 
-const playstoreLink =
-  "https://play.google.com/store/apps/details?id=com.bestofluck.engineersataktu";
 
 const POINTS = [
   {
@@ -22,7 +19,6 @@ const POINTS = [
 ];
 
 const Community: React.FC = () => {
-  const [isHovered, setIsHovered] = useState(false);
 
   return (
     <section data-section="community" className="bg-[#394BC4] font-montserrat py-14 sm:py-20 text-white">
@@ -44,21 +40,7 @@ const Community: React.FC = () => {
               </li>
             ))}
           </ul>
-          <a
-            href={playstoreLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            className="inline-block mt-6"
-          >
-            <img
-              src={isHovered ? defaultBadge : hoverBadge}
-              alt="Join the Engineers at AKTU community on Google Play"
-              loading="lazy"
-              className="w-32 sm:w-36 transition-transform duration-300 ease-in-out"
-            />
-          </a>
+          <AppDownloadLink placement="community" variant="light" className="mt-6">Join the student community</AppDownloadLink>
         </div>
         <div className="flex justify-center">
           <div className="w-full max-w-sm rounded-3xl bg-white/10 border border-white/20 p-6 backdrop-blur-sm">

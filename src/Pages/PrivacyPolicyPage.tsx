@@ -1,9 +1,20 @@
 import HeaderComponent from '../components/Homepage/header';
 import Footer from '../components/Homepage/footer';
 import { useSeo } from '../lib/useSeo';
-import { analyticsEnabled, openAnalyticsSettings } from '../lib/analytics';
+import { analyticsEnabled, getConsent, setConsent, resetConsent } from '../lib/analytics';
+import { useEffect, useState } from 'react';
+import { Button } from 'antd';
 
 export default function PrivacyPolicy() {
+  const [preference, setPreference] = useState(getConsent);
+  useEffect(() => {
+    const sync = () => setPreference(getConsent());
+    window.addEventListener('eaa:consent', sync);
+    return () => window.removeEventListener('eaa:consent', sync);
+  }, []);
+  useEffect(() => {
+    if (window.location.hash === '#website-analytics') document.getElementById('website-analytics')?.scrollIntoView();
+  }, []);
   useSeo({ title: 'Privacy Policy | Engineers at AKTU', description: 'Privacy policy for the Engineers at AKTU app and website.', path: '/privacypolicy' });
   return <div className="eaa-site"><HeaderComponent/><main className="eaa-privacy-content space-y-10">
               {/* Privacy Policy */}
@@ -179,9 +190,16 @@ export default function PrivacyPolicy() {
 
               <section id="website-analytics">
                 <h2 className="text-2xl font-bold mb-2">Website analytics preferences</h2>
-                <p>Our website uses optional Google Analytics 4 and Vercel Analytics to understand visits, engagement and feature usage. When you allow analytics, providers may process browser, device, approximate location and interaction data. Google Analytics may use cookies. We do not intentionally send raw search text, contact details or full query strings to GA4. Analytics is not required to use the website. You can change your preference at any time.</p>
+                <p>Our website uses Vercel Web Analytics and limited cookieless Google Analytics 4 measurement by default to understand visits, engagement and feature usage. These services may process browser, device, approximate location and interaction data. Google Analytics storage is disabled unless you explicitly enable analytics cookies below. We do not intentionally send raw search text, contact details or full query strings to GA4. Advertising storage and personalization are disabled. You can opt out of both analytics services below; website features remain available.</p>
                 <p className="mt-3"><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a> · <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel Privacy Policy</a></p>
-                {analyticsEnabled && <button type="button" className="eaa-button secondary mt-4" onClick={openAnalyticsSettings}>Manage analytics preferences</button>}
+                {analyticsEnabled && <div className="eaa-privacy-controls">
+                  <p role="status"><strong>Current preference:</strong> {preference === 'denied' ? 'Analytics disabled' : preference === 'granted' ? 'Analytics with cookies' : 'Cookieless measurement'}</p>
+                  <div className="eaa-privacy-actions">
+                    <Button type="primary" disabled={preference === 'granted'} onClick={() => setConsent('granted')}>Enable analytics cookies</Button>
+                    <Button disabled={preference === 'denied'} onClick={() => { setConsent('denied'); window.location.reload(); }}>Disable analytics</Button>
+                    <Button disabled={preference === null} onClick={() => { resetConsent(); window.location.reload(); }}>Use cookieless measurement</Button>
+                  </div>
+                </div>}
               </section>
 </main><Footer/></div>;
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { SearchOutlined, CalendarOutlined, ArrowRightOutlined } from "@ant-design/icons";
 import { track, getConsent } from "../lib/analytics";
+import { Input } from "antd";
 import Fuse from "fuse.js";
 import HeaderComponent from "../components/Homepage/header";
 import Footer from "../components/Homepage/footer";
@@ -69,7 +70,7 @@ function NoticeCard({ notice }: { notice: Notice }) {
         </Link>
       </h2>
       <p className="eaa-notice-excerpt">{truncate(snippet, 280)}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-4 text-sm font-semibold">
+      <div className="eaa-notice-card-actions">
         <Link to={`/notices/${notice.id}`} className="eaa-text-link">
           Read summary <ArrowRightOutlined/>
         </Link>
@@ -178,7 +179,7 @@ export default function NoticesPage() {
   const hasActiveFilters = Boolean(query || activeCategory || dateFrom || dateTo || sort !== "desc");
 
   useEffect(() => {
-    if (loading || error || !query.trim() || getConsent() !== 'granted') return;
+    if (loading || error || !query.trim() || getConsent() === 'denied') return;
     const timer = window.setTimeout(() => {
       track('notice_search', { query_length: query.trim().length, result_count: filteredNotices.length });
       if (!filteredNotices.length) track('search_no_results', { query_length: query.trim().length });
@@ -242,16 +243,19 @@ export default function NoticesPage() {
           <div className="eaa-intro-meta"><span><CalendarOutlined/> Latest university updates</span><span>AI-assisted · Original PDF linked when available</span></div>
         </div>
         <div className="eaa-filter-panel">
-          <label className="eaa-search"><SearchOutlined aria-hidden="true"/>
-          <input
+          <div className="eaa-search-frame">
+          <Input
+            prefix={<SearchOutlined aria-hidden="true"/>}
+            allowClear
+            size="large"
             type="search"
             value={query}
             onChange={(e) => updateParams({ q: e.target.value })}
             placeholder="Search exams, scholarships, results…"
             aria-label="Search AKTU notices"
-            className="eaa-search-input"
+            className="eaa-notice-search"
           />
-          </label>
+          </div>
 
           {categories.length > 0 && (
             <div className="eaa-categories" aria-label="Notice categories">
